@@ -11,7 +11,12 @@
 <meta property="og:description" content="Estimativa do valor do seu imóvel com dados reais de mercado, em 2 minutos.">
 <meta property="og:url" content="https://diogolro.github.io/avaliacao">
 <meta property="og:locale" content="pt_PT">
-<meta property="og:image" content="https://diogolro.github.io/diogo-loureiro-consultor-imobiliario-figueira-da-foz.webp">
+<meta property="og:image" content="https://diogolro.github.io/avaliacao-partilha.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Quanto vale a minha casa? Avaliação gratuita do seu imóvel">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://diogolro.github.io/avaliacao-partilha.png">
 <meta name="theme-color" content="#0f1b2d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230f1b2d'/%3E%3Ctext x='32' y='42' font-family='Georgia' font-size='28' text-anchor='middle' fill='%23d9b26f'%3EDL%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,6 +78,7 @@
           <select id="tipologia" name="tipologia"><option>T0</option><option>T1</option><option selected>T2</option><option>T3</option><option>T4</option><option>T5 ou mais</option></select>
         </div>
       </div>
+      <p id="area-warn" role="status" hidden style="margin:-4px 0 14px;padding:10px 12px;border-radius:10px;background:#fff6e5;border:1px solid #f0d49a;color:#5c4a1f;font-size:.92rem"></p>
       <div class="field" id="estado-f">
         <label for="estado">Estado de conservação</label>
         <select id="estado" name="estado">
@@ -195,6 +201,19 @@ function onTipo(){
   $("#area").placeholder = t==="Terreno"?"ex.: 1500":(t==="Moradia"?"ex.: 160":"ex.: 95");
 }
 $$('input[name=tipo]').forEach(r=>r.addEventListener("change",onTipo));
+
+/* Aviso (não bloqueia): área pequena para a tipologia */
+const AMIN={Apartamento:{T0:25,T1:35,T2:55,T3:75,T4:95,"T5 ou mais":120},Moradia:{T0:30,T1:45,T2:65,T3:90,T4:120,"T5 ou mais":150}};
+function areaWarn(){
+  const t=tipo(),a=+$("#area").value,tp=$("#tipologia").value,w=$("#area-warn");
+  const m=t!=="Terreno"&&AMIN[t]?AMIN[t][tp]:0;
+  if(a>=10&&m&&a<m){
+    w.textContent=`${a} m² parece pouco para ${t==="Moradia"?"uma moradia":"um apartamento"} ${tp==="T5 ou mais"?"T5 ou maior":tp}. Pode verificar a área${t==="Moradia"?" bruta (toda a casa, incluindo paredes)":" útil"}? Se estiver certa, pode continuar.`;
+    w.hidden=false;
+  }else w.hidden=true;
+}
+["#area","#tipologia"].forEach(s=>{$(s).addEventListener("input",areaWarn);$(s).addEventListener("change",areaWarn)});
+$$('input[name=tipo]').forEach(r=>r.addEventListener("change",areaWarn));
 
 /* Estimativa */
 function wavg(rows){let s=0,n=0;rows.forEach(r=>{s+=r[1]*r[2];n+=r[2]});return n?[Math.round(s/n),n]:null}
