@@ -27,6 +27,9 @@ p{margin:0 0 1em}
 .nav{display:flex;gap:6px;align-items:center}
 .nav a{text-decoration:none;font-size:.92rem;padding:8px 12px;border-radius:999px;color:var(--ink-2)}
 .nav a:hover{background:var(--sand)}
+.nav a.btn{color:#fff}
+.nav a.btn-ink:hover{background:var(--ink-2)}
+.nav a.btn-gold:hover{background:#a5752f}
 @media(max-width:720px){.nav a.hide-m{display:none}}
 
 /* buttons */
