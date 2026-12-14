@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quanto vale a minha casa? Avaliação de imóvel grátis na Figueira da Foz</title>
+<meta name="description" content="Avaliação de imóvel gratuita na Figueira da Foz, Buarcos, Tavarede, Lavos e arredores. Estimativa do valor da sua casa, apartamento ou terreno com dados reais de mercado, em 2 minutos.">
+<link rel="canonical" href="https://diogolro.github.io/avaliacao">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quanto vale a minha casa? Avaliação gratuita · Figueira da Foz">
+<meta property="og:description" content="Estimativa do valor do seu imóvel com dados reais de mercado, em 2 minutos.">
+<meta property="og:url" content="https://diogolro.github.io/avaliacao">
+<meta property="og:locale" content="pt_PT">
+<meta name="theme-color" content="#0f1b2d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230f1b2d'/%3E%3Ctext x='32' y='42' font-family='Georgia' font-size='28' text-anchor='middle' fill='%23d9b26f'%3EDL%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Service","name":"Avaliação de imóvel gratuita na Figueira da Foz","serviceType":"Avaliação imobiliária","areaServed":"Figueira da Foz","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},
+"provider":{"@type":"RealEstateAgent","name":"Diogo Loureiro – Consultor Imobiliário ZOME","telephone":"+351924725763","url":"https://diogolro.github.io/","address":{"@type":"PostalAddress","addressLocality":"Figueira da Foz","addressCountry":"PT"}}}
+</script>
+<style>
+.hero .wrap{padding:56px 22px 150px}
+.formwrap{margin-top:-120px;position:relative;z-index:2;padding-bottom:60px}
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}
+.faq summary{font-weight:600;cursor:pointer}
+.faq p{margin:.6em 0 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><span class="mono">DL</span><span>Diogo Loureiro<small>Consultor imobiliário · ZOME</small></span></a>
+  <nav class="nav"><a href="tel:+351924725763" class="btn btn-ink btn-sm">Ligar</a></nav>
+</div></header>
+
+<main>
+<section class="hero" style="padding:0"><div class="wrap narrow" style="text-align:center">
+  <span class="eyebrow">Avaliação gratuita · Figueira da Foz e arredores</span>
+  <h1 style="font-size:clamp(2rem,5vw,3rem)">Quanto vale a minha casa?</h1>
+  <p class="lead" style="margin:0 auto">Responda a 3 perguntas rápidas e receba uma estimativa do valor do seu imóvel, calculada com anúncios e vendas reais da sua zona.</p>
+</div></section>
+
+<div class="wrap narrow formwrap">
+<div class="panel" id="panel">
+  <div class="steps" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+
+  <form id="f" novalidate autocomplete="on">
+    <!-- PASSO 1 -->
+    <fieldset class="step" data-step="1" style="border:0;padding:0;margin:0">
+      <legend class="eyebrow" style="padding:0">Passo 1 de 3 · O imóvel</legend>
+      <div class="field">
+        <label>Tipo de imóvel</label>
+        <div class="choices">
+          <input type="radio" name="tipo" id="t-ap" value="Apartamento" checked><label for="t-ap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="2" width="14" height="20" rx="1"/><path d="M9 6h2M13 6h2M9 10h2M13 10h2M9 14h2M13 14h2M11 22v-4h2v4"/></svg>Apartamento</label>
+          <input type="radio" name="tipo" id="t-mo" value="Moradia"><label for="t-mo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11l9-7 9 7v10H3z"/><path d="M10 21v-6h4v6"/></svg>Moradia</label>
+          <input type="radio" name="tipo" id="t-te" value="Terreno"><label for="t-te"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 20h20M4 20l5-8 4 5 3-4 4 7"/><circle cx="17" cy="6" r="2"/></svg>Terreno</label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="zona">Freguesia / zona</label>
+        <select id="zona" name="zona" required></select>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="area" id="area-l">Área útil (m²)</label>
+          <input id="area" name="area" type="number" inputmode="numeric" min="10" max="200000" placeholder="ex.: 95" required>
+        </div>
+        <div class="field" id="tipologia-f">
+          <label for="tipologia">Tipologia</label>
+          <select id="tipologia" name="tipologia"><option>T0</option><option>T1</option><option selected>T2</option><option>T3</option><option>T4</option><option>T5 ou mais</option></select>
+        </div>
+      </div>
+      <div class="field" id="estado-f">
+        <label for="estado">Estado de conservação</label>
+        <select id="estado" name="estado">
+          <option value="novo">Novo ou renovado</option>
+          <option value="bom" selected>Bom estado</option>
+          <option value="obras">Precisa de obras</option>
+          <option value="ruina">Para recuperar / ruína</option>
+        </select>
+      </div>
+      <div class="err" data-err="1"></div>
+      <div class="actions"><button type="button" class="btn btn-gold" data-next>Continuar</button></div>
+    </fieldset>
+
+    <!-- PASSO 2 -->
+    <fieldset class="step" data-step="2" hidden style="border:0;padding:0;margin:0">
+      <legend class="eyebrow" style="padding:0">Passo 2 de 3 · Localização</legend>
+      <div class="field">
+        <label for="morada">Morada do imóvel</label>
+        <input id="morada" name="morada" type="text" autocomplete="street-address" placeholder="Rua, número, localidade" required>
+      </div>
+      <div class="field">
+        <label for="prazo">Quando pensa vender?</label>
+        <select id="prazo" name="prazo">
+          <option>O mais rápido possível</option>
+          <option>Nos próximos 3 meses</option>
+          <option>Nos próximos 6 meses</option>
+          <option>Dentro de um ano</option>
+          <option>Só quero saber o valor</option>
+        </select>
+      </div>
+      <div class="err" data-err="2"></div>
+      <div class="actions"><button type="button" class="btn btn-ghost" data-prev>Voltar</button><button type="button" class="btn btn-gold" data-next>Continuar</button></div>
+    </fieldset>
+
+    <!-- PASSO 3 -->
+    <fieldset class="step" data-step="3" hidden style="border:0;padding:0;margin:0">
+      <legend class="eyebrow" style="padding:0">Passo 3 de 3 · Para onde enviamos a estimativa?</legend>
+      <div class="field"><label for="nome">Nome</label><input id="nome" name="nome" type="text" autocomplete="name" required></div>
+      <div class="row2">
+        <div class="field"><label for="telefone">Telemóvel</label><input id="telefone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="9xx xxx xxx" required></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      </div>
+      <div class="field"><label for="mensagem">Algo a acrescentar? <span class="opt">(opcional)</span></label><textarea id="mensagem" name="mensagem" rows="2" placeholder="Garagem, vista mar, piscina, ano de construção…"></textarea></div>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="check"><input type="checkbox" id="rgpd" required> Aceito que o Diogo Loureiro (consultor ZOME) me contacte sobre a avaliação do meu imóvel. Os dados não são partilhados com terceiros. <a href="privacidade">Política de privacidade</a>.</label>
+      <div class="err" data-err="3"></div>
+      <div class="actions"><button type="button" class="btn btn-ghost" data-prev>Voltar</button><button type="submit" class="btn btn-gold" id="send">Ver a estimativa</button></div>
+    </fieldset>
+  </form>
+
+  <div class="result" id="result" hidden>
+    <span class="eyebrow">Estimativa indicativa</span>
+    <h2 id="r-title" style="font-size:1.4rem"></h2>
+    <div class="range" id="r-range"></div>
+    <p class="basis" id="r-basis"></p>
+    <div class="note"><b>Porquê um intervalo?</b> Esta estimativa usa a mediana de preço por m² dos anúncios e vendas recentes da sua zona. Andar, exposição, vista, garagem ou acabamentos podem mudar o valor em vários milhares de euros. Para um valor rigoroso, faço uma visita e um estudo de mercado completo, gratuito e sem compromisso.</div>
+    <p><b id="r-name"></b>, vou contactá-lo(a) nas próximas 24 horas.</p>
+    <div class="actions" style="flex-wrap:wrap">
+      <a class="btn btn-gold" id="r-wa" href="https://wa.me/351924725763" rel="noopener">Marcar visita pelo WhatsApp</a>
+      <a class="btn btn-ghost" href="tel:+351924725763">Ligar agora</a>
+    </div>
+  </div>
+  <div class="trust"><span>Gratuito</span><span>Sem compromisso</span><span>Dados protegidos (RGPD)</span></div>
+</div>
+</div>
+
+<section class="sand"><div class="wrap narrow faq">
+  <h2>Avaliação de imóveis na Figueira da Foz: perguntas frequentes</h2>
+  <details><summary>Como é calculada a estimativa?</summary><p>Uso a mediana do preço por m² de anúncios e vendas recentes na sua freguesia, por tipo de imóvel (apartamento, moradia ou terreno), ajustada ao estado de conservação. É um ponto de partida; o valor final depende de uma visita.</p></details>
+  <details><summary>A avaliação é mesmo gratuita?</summary><p>Sim. A estimativa online e a avaliação presencial são gratuitas e sem compromisso.</p></details>
+  <details><summary>Que zonas cobre?</summary><p>Figueira da Foz (Buarcos, São Julião, Tavarede, São Pedro, Lavos, Paião, Quiaios, Alhadas, Vila Verde, Marinha das Ondas), Montemor-o-Velho, Cantanhede, Tocha e Mira.</p></details>
+  <details><summary>Qual a diferença entre esta estimativa e uma avaliação bancária?</summary><p>A avaliação bancária é pedida pelo banco do comprador para o crédito habitação. A minha avaliação serve para definir o preço de venda certo, com base no que o mercado está realmente a pagar na sua zona.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div><b style="color:#fff">Diogo Loureiro</b> · Consultor imobiliário ZOME · Figueira da Foz<br><a href="tel:+351924725763">+351 924 725 763</a> · <a href="mailto:diogolro@zome.pt">diogolro@zome.pt</a></div>
+  <div><a href="./">Início</a> · <a href="privacidade">Privacidade</a></div>
+</div></footer>
+
+<script>
+/* Endereço do Google Apps Script que grava os pedidos na folha "LEADS SITE" */
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbzKK5bkLMYVWpBqPd12T4ecWO1iU-ggnJMbH0H_liEytcdBwQEL9aNmgBOsIbyaMxCBHA/exec";
+
+/* Medianas €/m² por zona e tipo: [zona, €/m², nº de comparáveis] (Casafari, dez. 2026) */
+const ZN={"Apartamento":[["Sao Juliao",2648,114],["Tavarede",2091,34],["Praia de Buarcos",2611,21],["São Pedro",1633,18],["Cantanhede",1866,16],["Alto do Forno",1945,12],["Pereira",2112,12],["Senhora da Encarnação",4143,12],["Vais",2215,12],["Buarcos",2224,12],["Gatoes",1988,9],["Quiaios",2176,8],["Montemor-o-Velho",1442,6],["Mira",1638,5]],"Moradia":[["Sao Juliao",1548,37],["Cantanhede",1567,18],["Santo Varão",1617,17],["Tavarede",1121,16],["Praia de Buarcos",2257,16],["Lavos",1231,13],["Vais",2194,12],["São Pedro",1290,12],["Febres",1312,12],["Tocha",1565,12],["Verride",880,10],["Arazede",332,10],["Vila Verde",1410,8],["Pocarica",1524,7],["Paiao",940,7],["Alhadas",1468,7],["Covoes",902,7],["Pereira",2179,6],["Camarneira",1410,4],["Maiorca",1483,4],["Abrunheira",533,4]],"Terreno":[["Mira",36,70],["Lavos",88,49],["Tavarede",197,47],["Alhadas",27,33],["Anca",97,31],["Vila Verde",97,26],["Maiorca",14,23],["Camarneira",19,21],["Cantanhede",135,20],["Marinha das Ondas",116,20],["Febres",38,17],["Sepins",77,16],["Tocha",21,16],["Cadima",53,16],["Portunhos",74,16],["Murtede",38,15],["Carapinheira",37,14],["Sanguinheira",18,14],["Senhora da Encarnação",104,12],["Paiao",82,12],["Sao Juliao",319,11],["Sao Caetano",16,10],["Gatoes",29,8],["Quiaios",30,7],["Ourenta",17,7],["Liceia",14,7],["Serra da Boa Viagem",63,6],["Outil",47,4],["Vais",56,4],["Arazede",7,4],["Corticeiro de Cima",9,4],["Bom Sucesso",13,4]]};
+
+/* Zonas: chave -> [nome a mostrar, concelho] */
+const Z={
+ "Sao Juliao":["Figueira da Foz – centro (São Julião)","Figueira da Foz"],"Buarcos":["Buarcos","Figueira da Foz"],"Praia de Buarcos":["Buarcos – zona de praia","Figueira da Foz"],
+ "Senhora da Encarnação":["Buarcos – Senhora da Encarnação","Figueira da Foz"],"Vais":["Vais (Buarcos)","Figueira da Foz"],"Alto do Forno":["Alto do Forno","Figueira da Foz"],
+ "Tavarede":["Tavarede","Figueira da Foz"],"São Pedro":["São Pedro / Cova-Gala","Figueira da Foz"],"Lavos":["Lavos","Figueira da Foz"],"Paiao":["Paião","Figueira da Foz"],
+ "Quiaios":["Quiaios","Figueira da Foz"],"Serra da Boa Viagem":["Serra da Boa Viagem","Figueira da Foz"],"Alhadas":["Alhadas","Figueira da Foz"],"Vila Verde":["Vila Verde","Figueira da Foz"],
+ "Marinha das Ondas":["Marinha das Ondas","Figueira da Foz"],"Maiorca":["Maiorca","Figueira da Foz"],"Bom Sucesso":["Bom Sucesso","Figueira da Foz"],
+ "Montemor-o-Velho":["Montemor-o-Velho","Montemor-o-Velho"],"Pereira":["Pereira","Montemor-o-Velho"],"Santo Varão":["Santo Varão","Montemor-o-Velho"],"Verride":["Verride","Montemor-o-Velho"],
+ "Arazede":["Arazede","Montemor-o-Velho"],"Carapinheira":["Carapinheira","Montemor-o-Velho"],"Gatoes":["Gatões","Montemor-o-Velho"],"Liceia":["Liceia","Montemor-o-Velho"],"Abrunheira":["Abrunheira","Montemor-o-Velho"],
+ "Cantanhede":["Cantanhede","Cantanhede"],"Febres":["Febres","Cantanhede"],"Tocha":["Tocha","Cantanhede"],"Covoes":["Covões","Cantanhede"],"Pocarica":["Pocariça","Cantanhede"],
+ "Camarneira":["Camarneira","Cantanhede"],"Anca":["Ançã","Cantanhede"],"Sepins":["Sepins","Cantanhede"],"Cadima":["Cadima","Cantanhede"],"Portunhos":["Portunhos","Cantanhede"],
+ "Murtede":["Murtede","Cantanhede"],"Sanguinheira":["Sanguinheira","Cantanhede"],"Sao Caetano":["São Caetano","Cantanhede"],"Ourenta":["Ourentã","Cantanhede"],"Outil":["Outil","Cantanhede"],
+ "Corticeiro de Cima":["Corticeiro de Cima","Cantanhede"],"Mira":["Mira","Mira"]};
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const sel=$("#zona");
+(function fillZones(){
+  const groups={};Object.entries(Z).forEach(([k,[n,c]])=>(groups[c]=groups[c]||[]).push([k,n]));
+  sel.innerHTML='<option value="">Escolha a zona…</option>';
+  ["Figueira da Foz","Montemor-o-Velho","Cantanhede","Mira"].forEach(c=>{
+    const og=document.createElement("optgroup");og.label="Concelho de "+c;
+    groups[c].sort((a,b)=>a[1].localeCompare(b[1],"pt")).forEach(([k,n])=>og.append(new Option(n,k)));sel.append(og);
+  });
+  sel.append(new Option("Outra zona","__outra"));
+})();
+
+const tipo=()=>$('input[name=tipo]:checked').value;
+function onTipo(){
+  const t=tipo();
+  $("#tipologia-f").hidden = t==="Terreno";
+  $("#estado-f").hidden = t==="Terreno";
+  $("#area-l").textContent = t==="Terreno"?"Área do terreno (m²)":(t==="Moradia"?"Área bruta (m²)":"Área útil (m²)");
+  $("#area").placeholder = t==="Terreno"?"ex.: 1500":(t==="Moradia"?"ex.: 160":"ex.: 95");
+}
+$$('input[name=tipo]').forEach(r=>r.addEventListener("change",onTipo));
+
+/* Estimativa */
+function wavg(rows){let s=0,n=0;rows.forEach(r=>{s+=r[1]*r[2];n+=r[2]});return n?[Math.round(s/n),n]:null}
+function estimate(){
+  const t=tipo(), k=sel.value, area=+$("#area").value, rows=ZN[t]||[];
+  let ppm,n,basis;
+  const hit=rows.find(r=>r[0]===k);
+  if(hit){ppm=hit[1];n=hit[2];basis=Z[k][0];}
+  else{
+    const conc=k&&Z[k]?Z[k][1]:null;
+    const same=conc?rows.filter(r=>Z[r[0]]&&Z[r[0]][1]===conc):[];
+    const w=wavg(same.length?same:rows);ppm=w[0];n=w[1];basis=same.length?"concelho de "+conc:"região da Figueira da Foz";
+  }
+  let adj=1;
+  if(t!=="Terreno")adj={novo:1.10,bom:1,obras:0.80,ruina:0.55}[$("#estado").value];
+  const spread = hit ? (n>=20?0.10:n>=8?0.14:0.20) : 0.22;
+  const mid=ppm*adj*area;
+  const step=mid>300000?5000:1000;
+  const r=v=>Math.max(step,Math.round(v/step)*step);
+  return {min:r(mid*(1-spread)),max:r(mid*(1+spread)),ppm:Math.round(ppm*adj),n,basis,area};
+}
+const eur=v=>v.toLocaleString("pt-PT",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+
+/* Passos */
+let cur=1;
+function show(s){cur=s;$$(".step").forEach(f=>f.hidden=+f.dataset.step!==s);$$(".steps i").forEach((i,ix)=>i.classList.toggle("on",ix<s));$("#panel").scrollIntoView({behavior:"smooth",block:"start"});}
+function err(s,m){$(`[data-err="${s}"]`).textContent=m||"";return !m}
+function phoneOk(v){const d=v.replace(/[^\d+]/g,"").replace(/^00/,"+");return /^(\+351)?9\d{8}$/.test(d)||/^(\+351)?2\d{8}$/.test(d)||/^\+\d{9,15}$/.test(d)}
+function check(s){
+  if(s===1){
+    if(!sel.value)return err(1,"Escolha a freguesia ou zona do imóvel.");
+    const a=+$("#area").value;if(!a||a<10)return err(1,"Indique a área em m².");
+    return err(1,"");
+  }
+  if(s===2){if($("#morada").value.trim().length<4)return err(2,"Indique a morada do imóvel.");return err(2,"");}
+  if(s===3){
+    if($("#nome").value.trim().length<2)return err(3,"Indique o seu nome.");
+    if(!phoneOk($("#telefone").value))return err(3,"Indique um número de telemóvel válido.");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("#email").value.trim()))return err(3,"Indique um email válido.");
+    if(!$("#rgpd").checked)return err(3,"Para receber a estimativa, aceite ser contactado(a).");
+    return err(3,"");
+  }
+  return true;
+}
+$$("[data-next]").forEach(b=>b.addEventListener("click",()=>{if(check(cur))show(cur+1)}));
+$$("[data-prev]").forEach(b=>b.addEventListener("click",()=>show(cur-1)));
+
+$("#f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!check(3))return;
+  const est=estimate(), t=tipo(), k=sel.value;
+  const tel=$("#telefone").value.replace(/[^\d+]/g,"").replace(/^00/,"+");
+  const telFmt=(tel.startsWith("+")?tel:"+351"+tel).replace(/^\+351(\d{3})(\d{3})(\d{3})$/,"+351 $1 $2 $3");
+  const data={
+    nome:$("#nome").value.trim(),telefone:telFmt,email:$("#email").value.trim(),
+    morada:$("#morada").value.trim(),freguesia:k==="__outra"?"Outra zona":Z[k][0],tipo:t,
+    tipologia:t==="Terreno"?"":$("#tipologia").value,area:+$("#area").value,
+    min:est.min,max:est.max,prazo:$("#prazo").value,
+    mensagem:[$("#mensagem").value.trim(),t!=="Terreno"?"Estado: "+$("#estado").selectedOptions[0].text:""].filter(Boolean).join(" | "),
+    origem:new URLSearchParams(location.search).get("src")||document.referrer.replace(/^https?:\/\/([^/]+).*/,"$1")||"direto",
+    website:$('input[name=website]').value
+  };
+  const b=$("#send");b.disabled=true;b.innerHTML='<span class="spinner"></span>';
+  let ok=false;
+  /* no-cors: o Apps Script grava a linha; a resposta é opaca, por isso só um erro de rede conta como falha (evita linhas duplicadas) */
+  try{await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});ok=true;}catch(_){ok=false;}
+  if(!ok){b.disabled=false;b.textContent="Ver a estimativa";return err(3,"Não foi possível enviar. Verifique a ligação ou contacte-me pelo WhatsApp: +351 924 725 763.");}
+  $("#f").hidden=true;$(".steps").hidden=true;
+  $("#r-title").textContent=`${t}${data.tipologia?" "+data.tipologia:""} · ${est.area} m² · ${data.freguesia}`;
+  $("#r-range").innerHTML=`${eur(est.min)} – ${eur(est.max)}<small>cerca de ${eur(est.ppm)}/m²</small>`;
+  $("#r-basis").textContent=`Base: mediana de ${est.n} imóveis comparáveis (${est.basis}).`;
+  $("#r-name").textContent=data.nome.split(" ")[0];
+  $("#r-wa").href="https://wa.me/351924725763?text="+encodeURIComponent(`Olá Diogo, sou ${data.nome}. Fiz a estimativa online (${t}, ${est.area} m², ${data.freguesia}) e gostava de marcar uma avaliação.`);
+  $("#result").hidden=false;$("#panel").scrollIntoView({behavior:"smooth",block:"start"});
+});
+</script>
+</body>
+</html>
