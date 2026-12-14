@@ -109,11 +109,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:2px solid var(--gold-2)}
 .hero-grid{display:grid;grid-template-columns:1.35fr .9fr;gap:48px;align-items:center}
 .portrait{margin:0;position:relative}
-.portrait img{width:100%;max-width:380px;margin-left:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 15%;border-radius:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);border:1px solid rgba(217,178,111,.35)}
+.portrait img{width:100%;height:auto;max-width:380px;margin-left:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 15%;border-radius:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);border:1px solid rgba(217,178,111,.35)}
 .portrait figcaption{position:absolute;left:0;bottom:22px;background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 16px;font-weight:600;box-shadow:var(--shadow);font-size:.95rem}
 .portrait figcaption span{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
 @media(max-width:820px){.hero-grid{grid-template-columns:1fr;gap:30px}.portrait img{margin:0 auto;max-width:300px}.portrait figcaption{left:50%;transform:translateX(-50%);white-space:nowrap}}
-.hero-avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:2px solid var(--gold-2);margin:0 auto 14px}
+.hero-avatar{width:72px;height:72px;display:block;border-radius:50%;object-fit:cover;object-position:50% 12%;border:2px solid var(--gold-2);margin:0 auto 14px}
 .me{display:flex;gap:14px;align-items:center;justify-content:center;text-align:left;margin:6px 0 4px}
 .me img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 12%;flex:none;border:2px solid var(--gold-2)}
 .me p{margin:0}.me span{color:var(--muted);font-size:.88rem}
