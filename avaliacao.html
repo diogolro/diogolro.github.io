@@ -23,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=3">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Service","name":"Avaliação de imóvel gratuita na Figueira da Foz","serviceType":"Avaliação imobiliária","areaServed":"Figueira da Foz","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},
+{"@context":"https://schema.org","@type":"Service","name":"Avaliação de imóvel gratuita na Figueira da Foz","serviceType":"Avaliação imobiliária","areaServed":[{"@type":"City","name":"Figueira da Foz"},{"@type":"Country","name":"Portugal"}],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},
 "provider":{"@type":"RealEstateAgent","name":"Diogo Loureiro – Consultor Imobiliário ZOME","telephone":"+351924725763","image":"https://diogolro.github.io/diogo-loureiro-consultor-imobiliario-figueira-da-foz.webp","url":"https://diogolro.github.io/","address":{"@type":"PostalAddress","addressLocality":"Figueira da Foz","addressCountry":"PT"}}}
 </script>
 <style>
@@ -42,7 +42,7 @@
 
 <main>
 <section class="hero" style="padding:0"><div class="wrap narrow" style="text-align:center">
-  <span class="eyebrow">Avaliação gratuita · Figueira da Foz e arredores</span>
+  <span class="eyebrow">Avaliação gratuita · Figueira da Foz e todo o país</span>
   <h1 style="font-size:clamp(2rem,5vw,3rem)">Quanto vale a minha casa?</h1>
   <img class="hero-avatar" src="diogo-loureiro-consultor-imobiliario-figueira-da-foz.webp" alt="Diogo Loureiro" width="72" height="72">
   <p class="lead" style="margin:0 auto">Responda a 3 perguntas rápidas e receba uma estimativa do valor do seu imóvel, calculada com anúncios e vendas reais da sua zona.</p>
@@ -64,8 +64,18 @@
           <input type="radio" name="tipo" id="t-te" value="Terreno"><label for="t-te"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 20h20M4 20l5-8 4 5 3-4 4 7"/><circle cx="17" cy="6" r="2"/></svg>Terreno</label>
         </div>
       </div>
+      <div class="row2">
+        <div class="field">
+          <label for="distrito">Distrito</label>
+          <select id="distrito" name="distrito" required></select>
+        </div>
+        <div class="field">
+          <label for="concelho">Concelho</label>
+          <select id="concelho" name="concelho" required></select>
+        </div>
+      </div>
       <div class="field">
-        <label for="zona">Freguesia / zona</label>
+        <label for="zona">Freguesia</label>
         <select id="zona" name="zona" required></select>
       </div>
       <div class="row2">
@@ -147,9 +157,9 @@
 
 <section class="sand"><div class="wrap narrow faq">
   <h2>Avaliação de imóveis na Figueira da Foz: perguntas frequentes</h2>
-  <details><summary>Como é calculada a estimativa?</summary><p>Uso a mediana do preço por m² de anúncios e vendas recentes na sua freguesia, por tipo de imóvel (apartamento, moradia ou terreno), ajustada ao estado de conservação. É um ponto de partida; o valor final depende de uma visita.</p></details>
+  <details><summary>Como é calculada a estimativa?</summary><p>Na Figueira da Foz, Montemor-o-Velho, Cantanhede e Mira uso a mediana do preço por m² dos anúncios recentes na sua zona (Casafari). No resto do país uso o valor mediano por m² das vendas reais dos últimos 12 meses publicado pelo INE, por freguesia quando existe, senão por concelho. O valor é ajustado ao tipo de imóvel e ao estado de conservação, e os dados são atualizados todos os meses. É um ponto de partida; o valor final depende de uma visita.</p></details>
   <details><summary>A avaliação é mesmo gratuita?</summary><p>Sim. A estimativa online e a avaliação presencial são gratuitas e sem compromisso.</p></details>
-  <details><summary>Que zonas cobre?</summary><p>Figueira da Foz (Buarcos, São Julião, Tavarede, São Pedro, Lavos, Paião, Quiaios, Alhadas, Vila Verde, Marinha das Ondas), Montemor-o-Velho, Cantanhede, Tocha e Mira.</p></details>
+  <details><summary>Que zonas cobre?</summary><p>Todo o país, do continente às ilhas: escolha o distrito, o concelho e a freguesia. A minha zona de trabalho, com os dados mais detalhados, é a Figueira da Foz (Buarcos, São Julião, Tavarede, São Pedro, Lavos, Paião, Quiaios, Alhadas, Vila Verde, Marinha das Ondas), Montemor-o-Velho, Cantanhede, Tocha e Mira.</p></details>
   <details><summary>Qual a diferença entre esta estimativa e uma avaliação bancária?</summary><p>A avaliação bancária é pedida pelo banco do comprador para o crédito habitação. A minha avaliação serve para definir o preço de venda certo, com base no que o mercado está realmente a pagar na sua zona.</p></details>
 </div></section>
 </main>
@@ -159,6 +169,7 @@
   <div><a href="./">Início</a> · <a href="privacidade">Privacidade</a></div>
 </div></footer>
 
+<script src="precos-portugal.js?v=2026-12"></script>
 <script>
 /* Endereço do Google Apps Script que grava os pedidos na folha "LEADS SITE" */
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbzKK5bkLMYVWpBqPd12T4ecWO1iU-ggnJMbH0H_liEytcdBwQEL9aNmgBOsIbyaMxCBHA/exec";
@@ -181,16 +192,37 @@ const Z={
  "Corticeiro de Cima":["Corticeiro de Cima","Cantanhede"],"Mira":["Mira","Mira"]};
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const sel=$("#zona");
-(function fillZones(){
-  const groups={};Object.entries(Z).forEach(([k,[n,c]])=>(groups[c]=groups[c]||[]).push([k,n]));
-  sel.innerHTML='<option value="">Escolha a zona…</option>';
-  ["Figueira da Foz","Montemor-o-Velho","Cantanhede","Mira"].forEach(c=>{
-    const og=document.createElement("optgroup");og.label="Concelho de "+c;
-    groups[c].sort((a,b)=>a[1].localeCompare(b[1],"pt")).forEach(([k,n])=>og.append(new Option(n,k)));sel.append(og);
-  });
-  sel.append(new Option("Outra zona","__outra"));
-})();
+const sel=$("#zona"), selD=$("#distrito"), selC=$("#concelho");
+/* Distrito > Concelho > Freguesia (Portugal inteiro, dados em precos-portugal.js) */
+const LOCAIS=["Figueira da Foz","Montemor-o-Velho","Cantanhede","Mira"];
+const nrm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const byName=(a,b)=>a.localeCompare(b,"pt");
+function fillD(){
+  selD.innerHTML='<option value="">Escolha o distrito…</option>';
+  Object.keys(PT.d).sort(byName).forEach(d=>selD.append(new Option(d,d)));
+}
+function fillC(){
+  const d=selD.value;selC.innerHTML='<option value="">'+(d?"Escolha o concelho…":"Escolha primeiro o distrito")+'</option>';
+  if(d)Object.keys(PT.d[d]).sort(byName).forEach(c=>selC.append(new Option(c,c)));
+  selC.disabled=!d;fillF();
+}
+function fillF(){
+  const d=selD.value,c=selC.value;sel.innerHTML='<option value="">'+(c?"Escolha a freguesia…":"Escolha primeiro o concelho")+'</option>';
+  if(d&&c)PT.d[d][c][2].map(f=>f[0]).sort(byName).forEach(f=>sel.append(new Option(f,f)));
+  sel.disabled=!c;
+}
+selD.addEventListener("change",fillC);selC.addEventListener("change",fillF);
+fillD();selD.value="Coimbra";fillC();selC.value="Figueira da Foz";fillF();
+/* zona Casafari (anúncios) que corresponde à freguesia escolhida, nos concelhos onde trabalho */
+function zonaLocal(t,conc,freg){
+  if(!LOCAIS.includes(conc))return null;
+  const w=s=>" "+String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+" ";
+  const f=w(freg);
+  /* palavras inteiras: "Covões e Camarneira" junta Covões + Camarneira; "Buarcos" junta todas as zonas de Buarcos; "Ereira" não apanha "Pereira" */
+  const m=(ZN[t]||[]).filter(r=>{const z=Z[r[0]];return z&&z[1]===conc&&(f.includes(w(r[0]))||w(z[0]).includes(f))});
+  if(!m.length)return null;
+  const a=wavg(m);return {ppm:a[0],n:a[1],name:m.length===1?Z[m[0][0]][0]:freg};
+}
 
 const tipo=()=>$('input[name=tipo]:checked').value;
 function onTipo(){
@@ -218,22 +250,26 @@ $$('input[name=tipo]').forEach(r=>r.addEventListener("change",areaWarn));
 /* Estimativa */
 function wavg(rows){let s=0,n=0;rows.forEach(r=>{s+=r[1]*r[2];n+=r[2]});return n?[Math.round(s/n),n]:null}
 function estimate(){
-  const t=tipo(), k=sel.value, area=+$("#area").value, rows=ZN[t]||[];
-  let ppm,n,basis;
-  const hit=rows.find(r=>r[0]===k);
-  if(hit){ppm=hit[1];n=hit[2];basis=Z[k][0];}
-  else{
-    const conc=k&&Z[k]?Z[k][1]:null;
-    const same=conc?rows.filter(r=>Z[r[0]]&&Z[r[0]][1]===conc):[];
-    const w=wavg(same.length?same:rows);ppm=w[0];n=w[1];basis=same.length?"concelho de "+conc:"região da Figueira da Foz";
+  const t=tipo(), d=selD.value, conc=selC.value, freg=sel.value, area=+$("#area").value, rows=ZN[t]||[];
+  let ppm=0,n=0,basis="",spread=0.22,src="";
+  const hit=zonaLocal(t,conc,freg);
+  if(hit){ppm=hit.ppm;n=hit.n;basis=`com base em ${n} imóveis comparáveis em ${hit.name} (anúncios Casafari)`;spread=n>=20?0.10:n>=8?0.14:0.20;src="casafari";}
+  else if(LOCAIS.includes(conc)&&rows.some(r=>Z[r[0]]&&Z[r[0]][1]===conc)){
+    const w=wavg(rows.filter(r=>Z[r[0]]&&Z[r[0]][1]===conc));ppm=w[0];n=w[1];basis=`com base em ${n} imóveis comparáveis no concelho de ${conc} (anúncios Casafari)`;spread=0.18;src="casafari";
   }
+  else if(t!=="Terreno"&&PT.d[d]&&PT.d[d][conc]){
+    const C=PT.d[d][conc],f=C[2].find(x=>x[0]===freg),i=t==="Apartamento"?1:2;
+    if(f&&f[i]){ppm=f[i];basis=`valor mediano das vendas na freguesia de ${freg}, ${PT.meta.fonte}`;spread=0.12;}
+    else{ppm=C[t==="Apartamento"?0:1];basis=`valor mediano das vendas no concelho de ${conc}, ${PT.meta.fonte}`;spread=0.15;}
+    src="ine";
+  }
+  if(!ppm)return {none:true,area,ppm:0,n:0,basis:""};
   let adj=1;
   if(t!=="Terreno")adj={novo:1.10,bom:1,obras:0.80,ruina:0.55}[$("#estado").value];
-  const spread = hit ? (n>=20?0.10:n>=8?0.14:0.20) : 0.22;
   const mid=ppm*adj*area;
   const step=mid>300000?5000:1000;
   const r=v=>Math.max(step,Math.round(v/step)*step);
-  return {min:r(mid*(1-spread)),max:r(mid*(1+spread)),ppm:Math.round(ppm*adj),n,basis,area};
+  return {min:r(mid*(1-spread)),max:r(mid*(1+spread)),ppm:Math.round(ppm*adj),n,basis,area,src};
 }
 const eur=v=>v.toLocaleString("pt-PT",{style:"currency",currency:"EUR",maximumFractionDigits:0});
 
@@ -244,7 +280,9 @@ function err(s,m){$(`[data-err="${s}"]`).textContent=m||"";return !m}
 function phoneOk(v){const d=v.replace(/[^\d+]/g,"").replace(/^00/,"+");return /^(\+351)?9\d{8}$/.test(d)||/^(\+351)?2\d{8}$/.test(d)||/^\+\d{9,15}$/.test(d)}
 function check(s){
   if(s===1){
-    if(!sel.value)return err(1,"Escolha a freguesia ou zona do imóvel.");
+    if(!selD.value)return err(1,"Escolha o distrito do imóvel.");
+    if(!selC.value)return err(1,"Escolha o concelho do imóvel.");
+    if(!sel.value)return err(1,"Escolha a freguesia do imóvel.");
     const a=+$("#area").value;if(!a||a<10)return err(1,"Indique a área em m².");
     return err(1,"");
   }
@@ -264,14 +302,14 @@ $$("[data-prev]").forEach(b=>b.addEventListener("click",()=>show(cur-1)));
 $("#f").addEventListener("submit",async e=>{
   e.preventDefault();
   if(!check(3))return;
-  const est=estimate(), t=tipo(), k=sel.value;
+  const est=estimate(), t=tipo(), local=`${sel.value}, ${selC.value} (${selD.value})`;
   const tel=$("#telefone").value.replace(/[^\d+]/g,"").replace(/^00/,"+");
   const telFmt=(tel.startsWith("+")?tel:"+351"+tel).replace(/^\+351(\d{3})(\d{3})(\d{3})$/,"+351 $1 $2 $3");
   const data={
     nome:$("#nome").value.trim(),telefone:telFmt,email:$("#email").value.trim(),
-    morada:$("#morada").value.trim(),freguesia:k==="__outra"?"Outra zona":Z[k][0],tipo:t,
+    morada:$("#morada").value.trim(),freguesia:local,tipo:t,
     tipologia:t==="Terreno"?"":$("#tipologia").value,area:+$("#area").value,
-    min:est.min,max:est.max,prazo:$("#prazo").value,
+    min:est.none?"":est.min,max:est.none?"":est.max,prazo:$("#prazo").value,
     mensagem:[$("#mensagem").value.trim(),t!=="Terreno"?"Estado: "+$("#estado").selectedOptions[0].text:""].filter(Boolean).join(" | "),
     origem:new URLSearchParams(location.search).get("src")||document.referrer.replace(/^https?:\/\/([^/]+).*/,"$1")||"direto",
     website:$('input[name=website]').value
@@ -282,11 +320,16 @@ $("#f").addEventListener("submit",async e=>{
   try{await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});ok=true;}catch(_){ok=false;}
   if(!ok){b.disabled=false;b.textContent="Ver a estimativa";return err(3,"Não foi possível enviar. Verifique a ligação ou contacte-me pelo WhatsApp: +351 924 725 763.");}
   $("#f").hidden=true;$(".steps").hidden=true;
-  $("#r-title").textContent=`${t}${data.tipologia?" "+data.tipologia:""} · ${est.area} m² · ${data.freguesia}`;
-  $("#r-range").innerHTML=`${eur(est.min)} – ${eur(est.max)}<small>cerca de ${eur(est.ppm)}/m²</small>`;
-  $("#r-basis").textContent=`Base: mediana de ${est.n} imóveis comparáveis (${est.basis}).`;
+  $("#r-title").textContent=`${t}${data.tipologia?" "+data.tipologia:""} · ${est.area} m² · ${sel.value}, ${selC.value}`;
+  if(est.none){
+    $("#r-range").innerHTML=`Avaliação personalizada<small>vou analisar terrenos comparáveis na sua zona</small>`;
+    $("#r-basis").textContent="Para terrenos nesta zona não tenho dados públicos fiáveis por m². Envio-lhe uma estimativa feita à medida nas próximas 24 horas.";
+  }else{
+    $("#r-range").innerHTML=`${eur(est.min)} – ${eur(est.max)}<small>cerca de ${eur(est.ppm)}/m²</small>`;
+    $("#r-basis").textContent=`Base: ${est.basis}.`;
+  }
   $("#r-name").textContent=data.nome.split(" ")[0];
-  $("#r-wa").href="https://wa.me/351924725763?text="+encodeURIComponent(`Olá Diogo, sou ${data.nome}. Fiz a estimativa online (${t}, ${est.area} m², ${data.freguesia}) e gostava de marcar uma avaliação.`);
+  $("#r-wa").href="https://wa.me/351924725763?text="+encodeURIComponent(`Olá Diogo, sou ${data.nome}. Fiz a estimativa online (${t}, ${est.area} m², ${sel.value}, ${selC.value}) e gostava de marcar uma avaliação.`);
   $("#result").hidden=false;$("#panel").scrollIntoView({behavior:"smooth",block:"start"});
 });
 </script>
