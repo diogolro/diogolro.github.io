@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maroc, 9 au 16 janvier</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#22332D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maroc">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-180.png">
+<style>
+:root{
+  color-scheme:light dark;
+  --fond:#F2F5F4; --carte:#FFFFFF; --encre:#14211D; --doux:#51625C; --trait:#D3DCD8;
+  --vert:#0D6A51; --vert-fond:#DDEDE7; --sur-vert:#FFFFFF; --alerte:#F7E6B4; --alerte-encre:#4A3600; --rouge:#A8321F;
+  --ville:#22332D;
+}
+@media (prefers-color-scheme:dark){:root{
+  --fond:#0F1614; --carte:#18221F; --encre:#EAF1EE; --doux:#A3B4AD; --trait:#2D3B36;
+  --vert:#6FCBAE; --vert-fond:#17362D; --sur-vert:#08231A; --alerte:#3D3212; --alerte-encre:#F6E3A8; --rouge:#FF9C8A;
+}}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--fond);color:var(--encre);
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--vert);outline-offset:2px}
+.large{max-width:620px;margin:0 auto;padding-left:16px;padding-right:16px}
+h1{font-size:30px;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:32px 0 12px}
+h3{font-size:17px;line-height:1.3}
+.doux{color:var(--doux)} .petit{font-size:14px}
+
+/* En-tête du jour : l'étoile à huit branches, une par jour */
+.tete{background:var(--ville);color:#fff;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:20px;transition:background .25s}
+.tete .large{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:center}
+.etoile{width:100%;height:auto;display:block;overflow:visible;touch-action:manipulation}
+.branche{cursor:pointer;outline:none}
+.branche path{fill:rgba(255,255,255,.16);transition:fill .2s}
+.branche.passe path{fill:rgba(255,255,255,.07)}
+.branche.actif path{fill:#fff}
+.branche text{fill:#fff;font-size:17px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.branche.actif text{fill:var(--ville);font-weight:800}
+.branche:focus-visible path{stroke:#fff;stroke-width:3}
+.branche circle{fill:#fff}
+.centre{fill:#fff;text-anchor:middle;dominant-baseline:central}
+.tete p{font-size:15px;line-height:1.4;margin-top:6px}
+.tete h1{overflow-wrap:break-word}
+.tete button.ville{display:block;min-height:44px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;font-size:15px}
+.titre{padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:4px}
+.titre p{margin-top:6px}
+
+.alerte{background:var(--alerte);color:var(--alerte-encre);padding:12px 0;font-size:15px}
+.bandeau{background:var(--vert-fond);padding:12px 0}
+.bandeau .ligne{margin-top:8px}
+
+/* Programme */
+.prog{list-style:none;padding:0}
+.prog>li{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;gap:4px 8px;padding:14px 0;border-top:1px solid var(--trait)}
+.prog>li:first-child{border-top:0}
+.quand{font-size:14px;font-weight:600;color:var(--doux);padding-top:2px;font-variant-numeric:tabular-nums}
+.prog .corps{min-width:0}
+.prog .nom{display:block;width:100%;font-size:17px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.prog .trajet .nom{font-weight:500}
+.prog .fait .nom{text-decoration:line-through;color:var(--doux);font-weight:500}
+.suite{display:inline-block;background:var(--vert);color:var(--sur-vert);font-size:13px;font-weight:650;padding:1px 8px;border-radius:4px;margin-bottom:4px}
+.coche{width:44px;height:44px;margin-top:-8px;display:grid;place-items:center}
+.coche span{width:26px;height:26px;border:2px solid var(--doux);border-radius:50%;display:grid;place-items:center}
+.coche[aria-pressed=true] span,.coche[aria-checked=true] span{background:var(--vert);border-color:var(--vert)}
+.coche svg{width:16px;height:16px;stroke:var(--sur-vert);fill:none;stroke-width:3;opacity:0}
+.coche[aria-pressed=true] svg,.coche[aria-checked=true] svg{opacity:1}
+
+.ligne{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--trait);background:var(--carte);font-size:15px;font-weight:600;text-decoration:none;text-align:center}
+.b.fort{background:var(--vert);border-color:var(--vert);color:var(--sur-vert)}
+.b.plein{width:100%}
+.b.rouge{color:var(--rouge)}
+.corps .ligne{margin-top:10px}
+
+.bloc{background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:16px}
+.bloc+.bloc{margin-top:12px}
+.bloc .ligne{margin-top:12px}
+.vide{border-style:dashed;background:transparent}
+.trame{width:100%;display:block;min-height:44px}
+.trame .pas{display:block;margin-top:8px;font-size:14px;color:var(--doux)}
+
+.filtres{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;margin:0 -16px;scrollbar-width:none}
+.filtres::-webkit-scrollbar{display:none}
+.filtres .b{flex:none;font-weight:500}
+.filtres .b[aria-pressed=true]{background:var(--encre);color:var(--fond);border-color:var(--encre)}
+.idee{padding:18px 0;border-bottom:1px solid var(--trait)}
+.lieu::before{content:"";display:inline-block;width:12px;height:12px;background:var(--c);transform:rotate(45deg) scale(.8);margin-right:8px;border:1px solid rgba(255,255,255,.35)}
+.idee p{margin-top:4px}
+
+/* Budget */
+.conv{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:14px;font-weight:600;color:var(--doux)}
+input,select,textarea{width:100%;min-height:48px;margin-top:4px;padding:10px 12px;border:1px solid var(--doux);border-radius:8px;background:var(--carte);font-size:17px;font-weight:400;color:var(--encre)}
+textarea{min-height:88px;resize:vertical;line-height:1.45}
+.conv input{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse}
+td{padding:10px 0;border-top:1px solid var(--trait);vertical-align:top;overflow-wrap:anywhere}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:12px;font-weight:600}
+.total{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.barre{height:8px;background:var(--trait);border-radius:4px;overflow:hidden;margin-top:8px}
+.barre i{display:block;height:100%;background:var(--vert)}
+
+details{border-top:1px solid var(--trait)}
+details:last-of-type{border-bottom:1px solid var(--trait)}
+summary{min-height:52px;padding:14px 0;font-weight:650;font-size:17px;cursor:pointer}
+details>div{padding-bottom:16px}
+.case{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;width:100%;padding:8px 0;align-items:start}
+.case>span:last-child{padding-top:1px}
+.case .coche{margin-top:-8px}
+.case[aria-checked=true]>span:last-child{color:var(--doux);text-decoration:line-through}
+.phrase{display:block;width:100%;padding:12px 0;border-top:1px solid var(--trait)}
+.phrase b{display:block;font-size:18px}
+.appel{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:60px;padding:10px 0;border-top:1px solid var(--trait);text-decoration:none}
+.appel strong{font-size:26px;color:var(--rouge);font-variant-numeric:tabular-nums}
+
+/* Barre du bas */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--carte);border-top:1px solid var(--trait);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav div{display:grid;grid-template-columns:repeat(5,1fr);max-width:620px;margin:0 auto}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;font-size:13px;color:var(--doux)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+nav button[aria-current=page]{color:var(--vert);font-weight:700}
+
+dialog{border:0;padding:0;color:var(--encre);background:var(--fond);width:100%;max-width:620px;margin:auto auto 0;border-radius:16px 16px 0 0;max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(5,15,12,.55)}
+dialog form,dialog .int{padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:16px}
+dialog h2{margin:0}
+.deux{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#montre{max-width:none;height:100dvh;max-height:none;border-radius:0;margin:0;background:#fff;color:#000}
+#montre .int{min-height:100dvh;align-content:center;gap:24px;padding-top:calc(24px + env(safe-area-inset-top))}
+#montre .ar{font-size:clamp(34px,11vw,64px);line-height:1.35;font-weight:700;direction:rtl;text-align:right}
+#montre .fr{font-size:clamp(24px,7vw,40px);line-height:1.25;font-weight:700;overflow-wrap:anywhere}
+#montre .b{background:#000;color:#fff;border-color:#000}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:588px;margin:0 auto;background:var(--encre);color:var(--fond);border-radius:10px;padding:6px 8px 6px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;z-index:9}
+#toast[hidden]{display:none}
+#toast button{min-height:44px;padding:0 12px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:359px){.tete .large{grid-template-columns:150px minmax(0,1fr)} h1{font-size:25px} .prog>li{grid-template-columns:58px minmax(0,1fr) 44px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="vue"></main>
+<nav aria-label="Rubriques"><div id="onglets"></div></nav>
+<dialog id="feuille"></dialog>
+<dialog id="montre"></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Cette page a besoin de JavaScript pour fonctionner.</noscript>
+<script src="donnees.js"></script>
+<script src="appli.js"></script>
+</body>
+</html>
