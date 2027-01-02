@@ -1,5 +1,5 @@
 // Garde l'appli dans le téléphone. Changer VERSION à chaque mise en ligne.
-const VERSION = 'maroc-3';
+const VERSION = 'maroc-4';
 const FICHIERS = ['./', 'index.html', 'donnees.js', 'scenes.js', 'appli.js', 'manifest.webmanifest', 'icone-180.png', 'icone-512.png'];
 
 self.addEventListener('install', e => {

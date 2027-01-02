@@ -10,7 +10,7 @@ const CLE = 'maroc-2027';
 const neuf = () => ({
   jours: JOURS.map(() => ({ville:'', note:'', items:[]})),
   nuits: [], depenses: [], budget: 0, taux: 10.8, tauxDate: '', coches: {}, idees: [], contacts: [],
-  meteo: {}, planVersion: 0, planRefuse: 0, dodo: {}, passees: {}
+  meteo: {}, planVersion: 0, planRefuse: 0, dodo: {}, passees: {}, partage: '', mer: {}
 });
 // Remet en forme une sauvegarde, même ancienne ou abîmée.
 function propre(d) {
@@ -21,11 +21,11 @@ function propre(d) {
     return {ville: VILLES[j.ville] ? j.ville : '', note: String(j.note || ''), items: (Array.isArray(j.items) ? j.items : []).filter(x => x && x.nom).map(x => ({...x, id: String(x.id || uid()), m: +x.m || 0}))};
   });
   for (const k of ['nuits','depenses','idees','contacts']) s[k] = (Array.isArray(s[k]) ? s[k] : []).map(x => ({...x, id: String(x.id || uid())}));
-  s.nuits = s.nuits.map(n => ({...n, du: Math.min(6, Math.max(0, +n.du || 0)), au: Math.min(7, Math.max(1, +n.au || 1))}));
+  s.nuits = s.nuits.map(n => ({...n, du: Math.min(6, Math.max(0, +n.du || 0)), au: Math.min(7, Math.max(1, +n.au || 1)), prix: Math.max(0, +n.prix || 0)}));
   s.depenses = s.depenses.map(x => ({...x, montant: +x.montant || 0, jour: Math.min(7, Math.max(0, +x.jour || 0))}));
   s.idees = s.idees.filter(x => VILLES[x.ville]);
   s.taux = +s.taux > 0 ? +s.taux : 10.8;
-  s.coches = s.coches || {}; s.meteo = s.meteo || {}; s.dodo = s.dodo || {}; s.passees = s.passees || {};
+  s.coches = s.coches || {}; s.meteo = s.meteo || {}; s.dodo = s.dodo || {}; s.passees = s.passees || {}; s.mer = s.mer || {}; s.partage = String(s.partage || '');
   return s;
 }
 let S;
@@ -75,7 +75,7 @@ const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d=
 
 /* ---------- État de l'écran ---------- */
 // L'adresse après # dit où on est : le bouton retour du téléphone fonctionne.
-let vue = 'voyage', jour = Math.max(0, jourJ()), sous = '', carteCle = null, filtre = '', enListe = false, planNeuf = null, frappe = false;
+let vue = 'voyage', jour = Math.max(0, jourJ()), sous = '', carteCle = null, filtre = '', enListe = false, planNeuf = null, verrou = null, frappe = false;
 const aller = h => { if (location.hash === '#' + h) router(); else location.hash = h; };
 function router() {
   const [v, x] = location.hash.slice(1).split('/');
@@ -92,6 +92,7 @@ const heure = h => h.replace(':', '\u00a0h\u00a0');
 const placee = id => S.jours.map((j,i) => j.items.some(t => t.idee === id) ? i : -1).filter(i => i >= 0);
 const voyageVide = () => S.jours.every(j => !j.items.length && !j.ville);
 function sceneItem(it, ville) {
+  if (SCENES[it.scene]) return it.scene;
   if (SCENE_IDEE[it.idee]) return SCENE_IDEE[it.idee];
   if (it.type === 'trajet') return /\b(vol|avion|a[ée]roport|arriv[ée]e|d[ée]part)\b/i.test(it.nom) || /^(Arrivée|Départ)/.test(it.nom) ? 'avion' : 'route';
   if (it.type === 'repas') return 'repas';
@@ -106,15 +107,17 @@ function vueVoyage() {
   const t = jourJ(), d = avant(), fin = auj() > JOURS[7], ici = t >= 0 ? t : fin ? 7 : 0;
   const chemin = 'M92 62C160 20 220 50 278 76S350 160 300 200S170 180 112 206S30 290 88 330S210 310 276 346S360 430 300 472S170 500 108 478';
   const manque = JOURS.slice(0,7).filter((_,i) => !nuitDe(i)).length;
+  const douteux = S.nuits.filter(n => n.etat === 'confirmer').length;
   const cases = LISTES.flatMap(l => l[1]), ok = cases.filter(x => S.coches[x[0]]).length;
   let p;
   if (planNeuf) p = `<h2>Ton itinéraire a été mis à jour</h2>${planNeuf.resume ? `<p>${esc(planNeuf.resume)}</p>` : ''}<button class="b soleil plein" data-a="plan-oui">Charger la nouvelle version</button><button class="b plein" data-a="plan-non">Garder la mienne</button>`;
+  else if (verrou && !verrou.plusTard) p = `<h2>Ton itinéraire est prêt</h2><p>Mot de passe à entrer une seule fois.</p><button class="b soleil gros plein" data-a="mdp">Entrer le mot de passe</button><button class="b plein" data-a="mdp-tard">Plus tard</button>`;
   else if (voyageVide()) p = `<h2>Où va-t-on ?</h2><p>Prends un parcours tout prêt, ou touche un jour pour le remplir toi-même.</p><button class="b soleil gros plein" data-a="parcours">Choisir un parcours</button>`;
   else if (t >= 0) {
     const s = pile(t).find(x => !x.fait && x.k !== 'vide' && x.k !== 'ville');
     p = `<h2>${s ? 'Ensuite : ' + esc(nomCarte(s)) : 'Rien d’autre de prévu aujourd’hui'}</h2><button class="b soleil gros plein" data-a="aller" data-h="jour/${t+1}">${s ? 'Continuer ma journée' : 'Voir ma journée'}</button>`;
   } else if (fin) p = `<h2>Le voyage est terminé</h2><p>Tu rapportes ${collection().length} tampon${collection().length>1?'s':''}.</p><button class="b soleil gros plein" data-a="aller" data-h="outils/tampons">Voir ma collection</button>`;
-  else p = `<h2>${d === 1 ? 'C’est demain !' : `Départ dans ${d} jours`}</h2><button class="b soleil gros plein" data-a="aller" data-h="outils/valise">Préparer ma valise <span style="font-weight:600">${ok}/${cases.length}</span></button>${manque ? `<button class="b plein" data-a="aller" data-h="outils/logements">${manque} nuit${manque>1?'s':''} à trouver</button>` : ''}`;
+  else p = `<h2>${d === 1 ? 'C’est demain !' : `Départ dans ${d} jours`}</h2><button class="b soleil gros plein" data-a="aller" data-h="outils/valise">Préparer ma valise <span style="font-weight:600">${ok}/${cases.length}</span></button>${manque ? `<button class="b plein" data-a="aller" data-h="outils/logements">${manque} nuit${manque>1?'s':''} à trouver</button>` : douteux ? `<button class="b plein" data-a="aller" data-h="outils/logements">${douteux} logement${douteux>1?'s':''} à confirmer</button>` : ''}`;
   return `<div class="plateau"><svg class="decor" viewBox="0 0 390 800" preserveAspectRatio="none" aria-hidden="true">
     <rect width="390" height="800" fill="var(--ciel)"/><path d="M0 130L70 52L120 104L190 34L262 112L318 66L390 128V260H0Z" fill="var(--mont1)"/><path d="M0 150L48 112L110 148L170 104L250 152L330 110L390 146V260H0Z" fill="var(--mont2)"/>
     <path d="M0 158Q100 128 210 158T390 148V800H0Z" fill="var(--sable1)"/><path d="M0 330Q130 270 250 322T390 300V800H0Z" fill="var(--sable2)"/><path d="M0 520Q150 462 270 512T390 492V800H0Z" fill="var(--sable3)"/></svg>
@@ -155,6 +158,16 @@ function meteo(i) {
   if (j) return `${j[0]} à ${j[1]}\u00a0°C${j[2] != null ? `, pluie ${j[2]}\u00a0%` : ''}`;
   return `${v[4]} à ${v[5]}\u00a0°C en moyenne`;
 }
+// Marées et vagues : prévision si on l'a, sinon l'estimation fournie avec l'appli.
+function mer(i) {
+  if (S.jours[i].ville !== 'imsouane') return '';
+  const p = S.mer.j && S.mer.j[JOURS[i]], m = MAREES[JOURS[i]];
+  const [b, h] = p ? [p.b, p.h] : m || [];
+  const t = [b && `basse vers ${b}`, h && `haute vers ${h}`].filter(Boolean).join(', ');
+  return (t ? `<span>Marée ${t}</span>` : '') + (p && p.v ? `<span>Vagues ${nb(p.v,1)}\u00a0m</span>` : '');
+}
+const prixNuit = n => n.prix ? `${nb(n.prix, n.prix%1?2:0)}\u00a0€${S.partage ? ` en tout, ${nb(n.prix/2, n.prix/2%1?2:0)}\u00a0€ chacun` : ''}` : '';
+const annonce = n => /^https:\/\//i.test(n.lien || '') ? n.lien : '';
 const lienGo = q => `<a class="b soleil gros plein" href="${esc(lienMaps(q))}" target="_blank" rel="noopener noreferrer">${ic('carte')}Y aller</a>`;
 function carteHtml(c) {
   const j = S.jours[jour];
@@ -169,8 +182,8 @@ function carteHtml(c) {
   } else if (c.k === 'nuit' && c.n) {
     const n = c.n;
     img = scene('nuit'); quand = 'Cette nuit';
-    corps = `<h2>${esc(n.nom)}</h2>${n.adresse ? `<p>${esc(n.adresse)}</p>` : ''}${n.du === jour && n.arrivee ? `<p>Arrivée dès ${esc(heure(n.arrivee))}</p>` : ''}${n.ref ? `<p>Réservation <b>${esc(n.ref)}</b></p>` : ''}${n.note ? `<p>${esc(n.note)}</p>` : ''}`;
-    outils = `${n.tel ? `<a href="${esc(tel(n.tel))}">${ic('tel')}Appeler</a>` : ''}<button data-a="montre-nuit" data-id="${esc(n.id)}">${ic('montrer')}Montrer au taxi</button><button data-a="nuit" data-id="${esc(n.id)}">${ic('modifier')}Modifier</button>`;
+    corps = `<h2>${esc(n.nom)}</h2>${n.etat === 'confirmer' ? '<p><b>À confirmer</b></p>' : ''}${n.adresse ? `<p>${esc(n.adresse)}</p>` : ''}${n.du === jour && n.arrivee ? `<p>Arrivée dès ${esc(heure(n.arrivee))}</p>` : ''}${n.prix ? `<p>${prixNuit(n)}</p>` : ''}${n.ref ? `<p>Réservation <b>${esc(n.ref)}</b></p>` : ''}${n.note ? `<p>${esc(n.note)}</p>` : ''}`;
+    outils = `${n.tel ? `<a href="${esc(tel(n.tel))}">${ic('tel')}Appeler</a>` : ''}<button data-a="montre-nuit" data-id="${esc(n.id)}">${ic('montrer')}Montrer au taxi</button>${annonce(n) ? `<a href="${esc(annonce(n))}" target="_blank" rel="noopener noreferrer">${ic('liste')}Annonce</a>` : ''}<button data-a="nuit" data-id="${esc(n.id)}">${ic('modifier')}Modifier</button>`;
     bas = lienGo(n.map || [n.nom, n.adresse].filter(Boolean).join(', ')) + (c.fait ? '<button class="b plein" data-a="defaire">Remettre à faire</button>' : deux('J’y suis'));
   } else if (c.k === 'nuit') {
     img = scene('nuit'); quand = 'Cette nuit'; corps = '<h2>Où dors-tu ce soir ?</h2><p>Note l’adresse et la réservation pour les avoir sans réseau.</p>';
@@ -197,7 +210,7 @@ function vueJour() {
   return `<div class="large"><header class="barre"><button class="rond" data-a="aller" data-h="voyage" >${ic('fleche')}<small>Plateau</small></button>
     <div><p>${esc(maj(long(jour)))}</p><h1>${v ? esc(v[0]) : 'À définir'}</h1></div>
     <button class="rond" data-a="aller" data-h="jour/${jour}" aria-label="Jour précédent" ${jour===0?'disabled':''}>${ic('retour')}</button><button class="rond" data-a="aller" data-h="jour/${jour+2}" aria-label="Jour suivant" ${jour===7?'disabled':''}>${ic('suivant')}</button></header>
-    ${v ? `<p class="infos"><span>${meteo(jour)}</span><span>Nuit à ${s[1]}</span></p>` : ''}
+    ${v ? `<p class="infos"><span>${meteo(jour)}</span><span>Nuit à ${s[1]}</span>${mer(jour)}</p>` : ''}
     ${ALERTES[JOURS[jour]] ? `<p class="fete">${ALERTES[JOURS[jour]]}</p>` : ''}
     <div class="tas ${reste < 2 || c.k === 'fin' ? 'seule' : ''}">${html}</div><div class="choix">${bas}</div>
     <div class="fil" role="group" aria-label="Toutes les cartes du jour">${l.filter(x => x.k !== 'vide' && x.k !== 'ville').map(x => `<button class="pt" data-a="voir" data-k="${esc(x.k)}" aria-current="${x.k===c.k}" aria-label="${esc(nomCarte(x))}${x.fait?', fait':''}"><span>${mini(x)}</span>${x.fait ? `<i class="fini">${ic('coche')}</i>` : ''}</button>`).join('')}
@@ -280,23 +293,26 @@ function choisirJour(x) {
 /* ---------- Outils ---------- */
 const nb = (x, d=0) => new Intl.NumberFormat('fr-FR', {minimumFractionDigits:d, maximumFractionDigits:d}).format(x);
 const enEuro = x => x.dev === 'MAD' ? x.montant / S.taux : x.montant;
-const depense = () => S.depenses.reduce((s,x) => s + enEuro(x), 0);
+// Le prix des logements compte tout seul dans les dépenses.
+const lignes = () => [...S.depenses, ...S.nuits.filter(n => n.prix > 0).map(n => ({nuit:n.id, montant:n.prix, dev:'EUR', cat:'Logement', nom:n.nom, jour:n.du}))];
+const depense = () => lignes().reduce((s,x) => s + enEuro(x), 0);
+const part = x => S.partage ? x / 2 : x;
 function vueOutils() {
   const P = {argent:vueArgent, phrases:vuePhrases, urgences:vueUrgences, valise:vueValise, logements:vueNuits, tampons:vueTampons, savoir:vueSavoir, donnees:vueDonnees};
   if (P[sous]) { const [t, c] = P[sous](); return `<div class="large"><header class="titre"><button class="lien" data-a="aller" data-h="outils">${ic('retour')}Outils</button><h1>${t}</h1></header>${c}</div>`; }
   const cases = LISTES.flatMap(l => l[1]), ok = cases.filter(x => S.coches[x[0]]).length, nuits = JOURS.slice(0,7).filter((_,i) => nuitDe(i)).length, n = collection().length;
-  const T = [['argent','souk','Argent',`${nb(depense())} € dépensés`],['phrases','musique','Phrases','À dire ou à montrer'],['logements','nuit','Logements',`${nuits} nuit${nuits>1?'s':''} sur 7`],['valise','avion','Valise',`${ok} sur ${cases.length}`],['urgences','hammam','Urgences','Police, ambulance'],['tampons','autre','Tampons',n ? `${n} gagné${n>1?'s':''}` : 'Ta collection'],['savoir','repas','Bon à savoir','Pièges et usages'],['donnees','palais','Mes données','Copier, restaurer']];
+  const T = [['argent','souk','Argent',`${nb(part(depense()),2)} €${S.partage ? ', ta part' : ' dépensés'}`],['phrases','musique','Phrases','À dire ou à montrer'],['logements','nuit','Logements',`${nuits} nuit${nuits>1?'s':''} sur 7`],['valise','avion','Valise',`${ok} sur ${cases.length}`],['urgences','hammam','Urgences','Police, ambulance'],['tampons','autre','Tampons',n ? `${n} gagné${n>1?'s':''}` : 'Ta collection'],['savoir','repas','Bon à savoir','Pièges et usages'],['donnees','palais','Mes données','Copier, restaurer']];
   return `<div class="large"><header class="titre"><h1>Outils</h1></header><div class="tuiles">${T.map(t => `<button class="tuile" data-a="aller" data-h="outils/${t[0]}"><span class="img">${scene(t[1])}</span><b>${t[2]}</b><small>${t[3]}</small></button>`).join('')}</div></div>`;
 }
 function vueArgent() {
-  const tot = depense(), par = CATS.map(c => [c, S.depenses.filter(x => x.cat === c).reduce((s,x) => s + enEuro(x), 0)]).filter(x => x[1] > 0).sort((a,b) => b[1]-a[1]);
+  const tot = depense(), par = CATS.map(c => [c, lignes().filter(x => x.cat === c).reduce((s,x) => s + enEuro(x), 0)]).filter(x => x[1] > 0).sort((a,b) => b[1]-a[1]), moi = part(tot);
   return ['Argent', `<div class="bloc" style="margin-top:18px"><div class="conv"><label>Dirhams<input id="mad" inputmode="decimal" autocomplete="off" value="100"></label><label>Euros<input id="eur" inputmode="decimal" autocomplete="off" value="${nb(100/S.taux,2)}"></label></div>
   <p class="doux petit" style="margin-top:10px">1 € = ${nb(S.taux,2)} dirhams, ${S.tauxDate ? `taux du ${esc(fmt(S.tauxDate,{day:'numeric',month:'long'}))}` : 'taux indicatif de fin 2026'}. Le bureau de change donnera un peu moins.</p><button class="lien" data-a="taux">Changer le taux</button></div>
-  <div class="bloc"><p class="doux"><b>Dépensé</b></p><p class="total">${nb(tot,2)} €</p><p class="doux">${nb(tot*S.taux)} dirhams</p>
-  ${S.budget ? `<div class="jauge"><i style="width:${Math.min(100, tot/S.budget*100)}%"></i></div><p style="margin-top:6px">${tot <= S.budget ? `Reste ${nb(S.budget-tot,2)} € sur ${nb(S.budget)} €` : `Dépassé de ${nb(tot-S.budget,2)} € (budget ${nb(S.budget)} €)`}</p>` : ''}
-  <div class="ligne"><button class="b soleil plein" data-a="depense">${ic('plus')}Noter une dépense</button></div><button class="lien" data-a="budget" style="margin-top:8px">${S.budget ? 'Changer le budget' : 'Fixer un budget'}</button></div>
-  ${par.length ? `<div class="bloc"><table>${par.map(x => `<tr><td>${x[0]}</td><td class="n">${nb(x[1],2)} €</td></tr>`).join('')}</table></div>
-  <h2>Toutes les dépenses</h2><div class="bloc"><table>${[...S.depenses].sort((a,b) => b.jour - a.jour).map(x => `<tr><td><button data-a="depense" data-id="${esc(x.id)}" style="min-height:44px;width:100%"><b>${esc(x.nom || x.cat)}</b><br><span class="doux petit">${esc(court(x.jour))}, ${esc(x.cat)}</span></button></td><td class="n">${nb(x.montant, x.montant%1?2:0)} ${x.dev==='MAD'?'dh':'€'}</td></tr>`).join('')}</table></div>` : ''}`];
+  <div class="bloc"><p class="doux"><b>${S.partage ? 'Ta part' : 'Dépensé'}</b></p><p class="total">${nb(moi,2)} €</p><p class="doux">${S.partage ? `La moitié de ${nb(tot,2)} €, partagés avec ${esc(S.partage)}` : `${nb(tot*S.taux)} dirhams`}</p>
+  ${S.budget ? `<div class="jauge"><i style="width:${Math.min(100, moi/S.budget*100)}%"></i></div><p style="margin-top:6px">${moi <= S.budget ? `Reste ${nb(S.budget-moi,2)} € sur ${nb(S.budget)} €` : `Dépassé de ${nb(moi-S.budget,2)} € (budget ${nb(S.budget)} €)`}</p>` : ''}
+  <div class="ligne"><button class="b soleil plein" data-a="depense">${ic('plus')}Noter une dépense</button></div><button class="lien" data-a="budget" style="margin-top:8px">${S.budget ? 'Changer mon budget' : 'Fixer mon budget'}</button><br><button class="lien" data-a="partage">${S.partage ? 'Changer le partage' : 'Partager les frais à deux'}</button></div>
+  ${par.length ? `<h2>${S.partage ? 'Ta part par catégorie' : 'Par catégorie'}</h2><div class="bloc"><table>${par.map(x => `<tr><td>${x[0]}</td><td class="n">${nb(part(x[1]),2)} €</td></tr>`).join('')}</table></div>
+  <h2>Toutes les dépenses</h2><div class="bloc"><table>${lignes().sort((a,b) => b.jour - a.jour).map(x => `<tr><td><button data-a="${x.nuit ? 'nuit' : 'depense'}" data-id="${esc(x.nuit || x.id)}" style="min-height:44px;width:100%"><b>${esc(x.nom || x.cat)}</b><br><span class="doux petit">${esc(court(x.jour))}, ${esc(x.cat)}</span></button></td><td class="n">${nb(x.montant, x.montant%1?2:0)} ${x.dev==='MAD'?'dh':'€'}${S.partage ? `<br><span class="doux petit" style="font-weight:500">${nb(enEuro(x)/2,2)} € chacun</span>` : ''}</td></tr>`).join('')}</table></div>` : ''}`];
 }
 const vuePhrases = () => ['Phrases', `<p class="doux" style="margin-top:6px">Touche une phrase pour la montrer en grand, en arabe.</p>${PHRASES.map((p,i) => `<button class="phrase" data-a="phrase" data-i="${i}"><span class="doux">${p[0]}</span><b>${p[1]}</b></button>`).join('')}`];
 const vueUrgences = () => ['Urgences', `<div style="margin-top:16px">${URGENCES.map(u => `<a class="appel" href="tel:${u[1]}"><span><b>${u[0]}</b>${u[2]?`<br><span class="doux petit">${u[2]}</span>`:''}</span><strong>${u[1]}</strong></a>`).join('')}</div>
@@ -312,8 +328,8 @@ function vueNuits() {
     const n = nuitDe(i);
     if (n) {
       const fin = Math.max(i+1, n.au), k = fin - i;
-      h += `<h2>${maj(court(i))} au ${court(Math.min(7,fin))} <span class="doux" style="font-weight:500">${k} nuit${k>1?'s':''}</span></h2><div class="bloc"><h3>${esc(n.nom)}</h3>${n.adresse ? `<p class="doux">${esc(n.adresse)}</p>` : ''}${n.ref ? `<p>Réservation <b>${esc(n.ref)}</b></p>` : ''}${n.depart ? `<p class="doux">Départ avant ${esc(heure(n.depart))}</p>` : ''}
-        <div class="ligne"><a class="b soleil" href="${esc(lienMaps(n.map || [n.nom, n.adresse].filter(Boolean).join(', ')))}" target="_blank" rel="noopener noreferrer">${ic('carte')}Y aller</a><button class="b" data-a="nuit" data-id="${esc(n.id)}">Modifier</button>${n.tel ? `<a class="b" href="${esc(tel(n.tel))}">Appeler</a>` : ''}</div></div>`;
+      h += `<h2>${maj(court(i))} au ${court(Math.min(7,fin))} <span class="doux" style="font-weight:500">${k} nuit${k>1?'s':''}</span></h2><div class="bloc"><h3>${esc(n.nom)}</h3>${n.etat === 'confirmer' ? '<p style="color:var(--rouge);font-weight:700">À confirmer</p>' : ''}${n.prix ? `<p>${prixNuit(n)}</p>` : ''}${n.adresse ? `<p class="doux">${esc(n.adresse)}</p>` : ''}${n.ref ? `<p>Réservation <b>${esc(n.ref)}</b></p>` : ''}${n.depart ? `<p class="doux">Départ avant ${esc(heure(n.depart))}</p>` : ''}
+        <div class="ligne"><a class="b soleil" href="${esc(lienMaps(n.map || [n.nom, n.adresse].filter(Boolean).join(', ')))}" target="_blank" rel="noopener noreferrer">${ic('carte')}Y aller</a><button class="b" data-a="nuit" data-id="${esc(n.id)}">Modifier</button>${n.tel ? `<a class="b" href="${esc(tel(n.tel))}">Appeler</a>` : ''}${annonce(n) ? `<a class="b" href="${esc(annonce(n))}" target="_blank" rel="noopener noreferrer">Annonce</a>` : ''}</div></div>`;
       i = fin;
     } else {
       manque++;
@@ -329,7 +345,7 @@ function vueTampons() {
   return ['Mes tampons', c.length ? `<div class="tampons">${c.map((x,i) => tampon(x[0], x[1], i)).join('')}</div>` : `<div class="bloc" style="margin-top:18px"><h3>Pas encore de tampon</h3><p style="margin-top:6px">À chaque visite terminée, touche « C’est fait » et son tampon arrive ici.</p><div class="ligne"><button class="b soleil" data-a="aller" data-h="voyage">Retour au plateau</button></div></div>`];
 }
 const vueSavoir = () => ['Bon à savoir', `<div style="margin-top:16px">${SAVOIR.map(s => `<details><summary>${s[0]}</summary><div>${s[1]}</div></details>`).join('')}</div>`];
-const vueDonnees = () => ['Mes données', `<div class="bloc" style="margin-top:18px"><p>Tout ce que tu notes reste dans ce téléphone. Fais une copie de temps en temps : elle sert aussi à passer ton voyage sur un autre téléphone.</p><div class="ligne"><button class="b soleil plein" data-a="export">Copier ma sauvegarde</button><button class="b plein" data-a="import">Restaurer une sauvegarde</button></div></div>
+const vueDonnees = () => ['Mes données', `<div class="bloc" style="margin-top:18px"><p>Tout ce que tu notes reste dans ce téléphone. Fais une copie de temps en temps : elle sert aussi à passer ton voyage sur un autre téléphone.</p><div class="ligne"><button class="b soleil plein" data-a="export">Copier ma sauvegarde</button><button class="b plein" data-a="import">Restaurer une sauvegarde</button><button class="b plein" data-a="relire">Recharger l’itinéraire publié</button></div></div>
   <div class="bloc"><h3>Changer de parcours</h3><p class="doux" style="margin-top:4px">Remplace le programme des 8 jours. Les logements restent.</p><div class="ligne"><button class="b" data-a="parcours">Voir les parcours</button><button class="b rouge" data-a="vider">Vider l’itinéraire</button></div></div><p class="doux petit" id="etat" style="margin-top:16px"></p>`];
 
 /* ---------- Affichage ---------- */
@@ -446,7 +462,8 @@ function feuilleNuit(n, i) {
     champ('nom','Nom',x.nom,'required') +
     `<div class="deux">${choix('du','Arrivée',x.du,optJours(0,6))}${choix('au','Départ',x.au,optJours(1,7))}</div>` +
     champ('adresse','Adresse',x.adresse) + champ('map','Lien Google Maps (facultatif)',x.map) +
-    champ('tel','Téléphone',x.tel,'type="tel"') + champ('ref','Numéro de réservation',x.ref) +
+    `<div class="deux">${champ('prix','Prix total en euros', x.prix ? String(x.prix).replace('.',',') : '','inputmode="decimal"')}${choix('etat','Réservation', x.etat || 'ok', [['ok','Confirmée'],['confirmer','À confirmer']])}</div>` +
+    champ('tel','Téléphone',x.tel,'type="tel"') + champ('ref','Numéro de réservation',x.ref) + champ('lien','Lien de l’annonce',x.lien) +
     `<div class="deux">${champ('arrivee','Arrivée dès',x.arrivee,'type="time"')}${champ('depart','Départ avant',x.depart,'type="time"')}</div>` +
     `<label>Note<textarea name="note" placeholder="Code, point de rendez-vous, petit-déjeuner…">${esc(x.note)}</textarea></label>`,
     n ? 'Enregistrer' : 'Ajouter',
@@ -456,7 +473,7 @@ function feuilleNuit(n, i) {
       if (au <= du) return 'Le départ doit être après l’arrivée.';
       const c = S.nuits.find(k => k.id !== x.id && k.du < au && du < k.au);
       if (c) return `Ces dates se chevauchent avec « ${c.nom} ».`;
-      const r = {...x, ...d, id: x.id || uid(), du, au};
+      const r = {...x, ...d, id: x.id || uid(), du, au, prix: Math.max(0, nombre(d.prix))};
       const k = S.nuits.findIndex(t => t.id === r.id);
       if (k >= 0) S.nuits[k] = r; else S.nuits.push(r);
     },
@@ -514,19 +531,23 @@ const A = {
   coche: d => { S.coches[d.id] = !S.coches[d.id]; change(); document.querySelector(`.case[data-id="${d.id}"]`)?.focus({preventScroll:true}); },
   depense: d => {
     const x = S.depenses.find(t => t.id === d.id) || {dev:'MAD', cat:'Repas', jour: Math.max(0, jourJ())}, ex = !!x.id;
-    ouvrir(ex ? 'Modifier la dépense' : 'Noter une dépense', `<div class="deux">${champ('montant','Montant', ex ? String(x.montant).replace('.',',') : '','inputmode="decimal" required')}${choix('dev','Monnaie',x.dev,[['MAD','Dirhams'],['EUR','Euros']])}</div>` + choix('cat','Catégorie',x.cat,CATS.map(c => [c,c])) + champ('nom','Quoi (facultatif)',x.nom) + choix('jour','Jour',x.jour,optJours()), ex ? 'Enregistrer' : 'Ajouter', f => {
+    ouvrir(ex ? 'Modifier la dépense' : 'Noter une dépense', `<div class="deux">${champ('montant', S.partage ? 'Prix total' : 'Montant', ex ? String(x.montant).replace('.',',') : '','inputmode="decimal" required')}${choix('dev','Monnaie',x.dev,[['MAD','Dirhams'],['EUR','Euros']])}</div>` + choix('cat','Catégorie',x.cat,CATS.map(c => [c,c])) + champ('nom','Quoi (facultatif)',x.nom) + choix('jour','Jour',x.jour,optJours()), ex ? 'Enregistrer' : 'Ajouter', f => {
       const m = nombre(f.montant); if (m <= 0) return 'Écris un montant supérieur à zéro.';
       const r = {...x, ...f, id: x.id || uid(), montant:m, jour:+f.jour}, k = S.depenses.findIndex(t => t.id === r.id);
       if (k >= 0) S.depenses[k] = r; else S.depenses.push(r);
     }, ex && (() => { S.depenses = S.depenses.filter(t => t.id !== x.id); }));
   },
-  budget: () => ouvrir('Budget sur place', champ('b','Montant en euros', S.budget || '', 'inputmode="decimal"'), 'Enregistrer', d => { S.budget = Math.max(0, nombre(d.b)); }),
+  partage: () => ouvrir('Partager les frais', '<p>Tu notes toujours le prix total, l’appli le divise par deux. Laisse vide pour ne rien partager.</p>' + champ('p','Avec qui', S.partage), 'Enregistrer', d => { S.partage = d.p; }),
+  budget: () => ouvrir('Mon budget', champ('b', S.partage ? 'Ma part maximum, en euros' : 'Montant en euros', S.budget || '', 'inputmode="decimal"'), 'Enregistrer', d => { S.budget = Math.max(0, nombre(d.b)); }),
   taux: () => ouvrir('Taux de change', champ('t','Dirhams pour 1 euro', nb(S.taux,2), 'inputmode="decimal"') + '<button type="button" class="b" id="tauxnet">Chercher le taux du jour (réseau)</button>', 'Enregistrer', d => { const t = nombre(d.t); if (t <= 0) return 'Écris un taux, par exemple 10,80.'; if (nb(t,2) !== nb(S.taux,2)) { S.taux = t; S.tauxDate = auj(); } }),
   contact: d => { const x = S.contacts.find(t => t.id === d.id); ouvrir(x ? 'Modifier le numéro' : 'Ajouter un numéro', champ('nom','Nom',x?.nom,'required') + champ('tel','Téléphone',x?.tel,'type="tel" required'), 'Enregistrer', f => { if (!f.nom || !f.tel) return 'Il faut un nom et un numéro.'; if (x) Object.assign(x, f); else S.contacts.push({id:uid(), ...f}); }, x && (() => { S.contacts = S.contacts.filter(t => t.id !== x.id); })); },
   export: async () => { try { await navigator.clipboard.writeText(copie()); toast('Copié. Colle-le dans une note ou un message à toi-même.'); } catch { ouvrir('Ma sauvegarde', `<label>Copie tout ce texte<textarea readonly>${esc(copie())}</textarea></label>`, 'Fermer', () => {}); } },
   import: () => ouvrir('Restaurer une sauvegarde', '<p>Le contenu actuel sera remplacé.</p><label>Colle ta sauvegarde<textarea name="t"></textarea></label>', 'Restaurer', d => { let o; try { o = JSON.parse(d.t); } catch { return 'Ce texte n’est pas une sauvegarde complète. Recopie-le en entier.'; } if (!o || !Array.isArray(o.jours)) return 'Ce texte n’est pas une sauvegarde de cette appli.'; const r = copie(); S = propre(o); toast('Sauvegarde restaurée.', r); }),
   vider: () => { const r = copie(), n = neuf(); S.jours = n.jours; S.nuits = []; S.dodo = {}; S.passees = {}; carteCle = null; change(); toast('Itinéraire et logements vidés.', r); },
   'plan-oui': () => { const r = copie(); appliquerPlan(planNeuf); planNeuf = null; carteCle = null; change(); chercherMeteo(); toast('Itinéraire mis à jour.', r); },
+  mdp: () => ouvrir('Mot de passe', champ('mdp','Mot de passe','','autocapitalize="none" autocorrect="off" spellcheck="false" required'), 'Ouvrir', d => { deverrouiller(d.mdp); return 'Vérification…'; }),
+  'mdp-tard': () => { verrou.plusTard = true; dessiner(); },
+  relire: async () => { if (!navigator.onLine) return toast('Il faut du réseau pour ça.'); S.planVersion = S.planRefuse = 0; planNeuf = verrou = null; garder(); await chercherPlan(); if (planNeuf || verrou) aller('voyage'); else toast('Itinéraire à jour.'); },
   'plan-non': () => { S.planRefuse = planNeuf.version; planNeuf = null; change(); }
 };
 document.addEventListener('click', e => {
@@ -559,7 +580,26 @@ async function chercherMeteo() {
       S.meteo[k] = {t:Date.now(), j}; neuve = true;
     } catch {}
   }
+  if (mesVilles().includes('imsouane') && !(Date.now() - S.mer.t < 3*36e5)) try {
+    const o = (await json(`https://marine-api.open-meteo.com/v1/marine?latitude=30.83&longitude=-9.84&hourly=sea_level_height_msl,wave_height&timezone=GMT&start_date=${debut}&end_date=${JOURS[7]}`)).hourly;
+    S.mer = {t:Date.now(), j:marees(o)}; neuve = true;
+  } catch {}
   if (neuve) { garder(); if (vue === 'jour' && !saisie()) dessiner(); }
+}
+// Cherche les creux et les sommets de la mer entre 6 h et 20 h, à la demi-heure.
+function marees(o) {
+  const j = {}, n = o.sea_level_height_msl;
+  for (let i = 1; i < n.length - 1; i++) {
+    const [a,b,c] = [n[i-1], n[i], n[i+1]], d = o.time[i].slice(0,10), h = +o.time[i].slice(11,13);
+    if (a == null || b == null || c == null || h < 6 || h > 20) continue;
+    j[d] = j[d] || {v: o.wave_height[i]};
+    if (h === 12) j[d].v = o.wave_height[i];
+    const s = b > a && b >= c ? 'h' : b < a && b <= c ? 'b' : '';
+    if (!s || j[d][s]) continue;
+    const x = Math.round((h + (a - c) / (2 * (a - 2*b + c))) * 2) / 2;
+    j[d][s] = `${Math.floor(x)} h${x % 1 ? ' 30' : ''}`;
+  }
+  return j;
 }
 async function chercherTaux(b) {
   b.textContent = 'Recherche…';
@@ -575,18 +615,60 @@ async function chercherTaux(b) {
 function appliquerPlan(p) {
   const faits = new Set(S.jours.flatMap(j => j.items.filter(x => x.fait).map(x => x.id)));
   const notes = S.jours.map(j => j.note);
-  const n = propre({jours:p.jours, nuits:p.nuits});
-  S.jours = n.jours.map((j,i) => ({...j, note: notes[i] || j.note, items: j.items.map(x => ({...x, fait: faits.has(x.id)}))}));
-  S.nuits = n.nuits; S.planVersion = p.version;
+  // Une étape tirée des idées reprend leur texte, leur adresse et leur nom arabe.
+  const plein = x => { const d = IDEES.find(t => t.id === x.idee); return d ? {type:'visite', nom:d.nom, note:d.texte, map:d.map, ar:d.ar, ...x} : x; };
+  const n = propre({jours:p.jours.map(j => ({...j, items:(j.items || []).map(plein)})), nuits:p.nuits});
+  // Mise à jour d'un itinéraire déjà chargé : ce que la personne a ajouté (id en « x ») ou complété reste.
+  const suite = S.planVersion > 0, ajout = x => suite && x.id[0] === 'x', avant = S.nuits;
+  S.jours = n.jours.map((j,i) => ({...j, note: notes[i] || j.note, items: [...j.items.map(x => ({...x, fait: faits.has(x.id)})), ...S.jours[i].items.filter(ajout)]}));
+  S.nuits = n.nuits.map(k => {
+    const v = suite && avant.find(x => x.id === k.id);
+    if (!v) return k;
+    const r = {...k};
+    for (const c of ['prix','tel','ref','arrivee','depart','adresse','map','note']) if (!r[c] && v[c]) r[c] = v[c];
+    if (v.etat === 'ok') r.etat = 'ok';
+    return r;
+  });
+  S.nuits.push(...avant.filter(ajout).filter(x => !S.nuits.some(k => k.du < x.au && x.du < k.au)));
+  S.planVersion = p.version; if (p.partage != null) S.partage = String(p.partage);
 }
 async function chercherPlan() {
   try {
     const p = await json('plan.json');
-    if (!(p.version > S.planVersion) || p.version === S.planRefuse || !Array.isArray(p.jours)) return;
-    if (voyageVide() && !S.nuits.length) { appliquerPlan(p); garder(); chercherMeteo(); }
-    else planNeuf = p;
-    if (!saisie()) dessiner();
+    if (!(p.version > S.planVersion) || p.version === S.planRefuse || planNeuf?.version === p.version) return;
+    if (!p.chiffre) return recevoir(p);
+    if (verrou?.version !== p.version) verrou = p;
+    const mdp = localStorage.getItem(ACCES), o = mdp && await dechiffrer(p.chiffre, mdp);
+    if (o) recevoir({...o, version:p.version}); else if (!saisie()) dessiner();
   } catch {}
+}
+function recevoir(p) {
+  if (!Array.isArray(p.jours)) return;
+  verrou = null;
+  if (voyageVide() && !S.nuits.length) { appliquerPlan(p); garder(); chercherMeteo(); }
+  else planNeuf = p;
+  if (!saisie()) dessiner();
+}
+// L'itinéraire publié est illisible sans le mot de passe (AES, clé dérivée par PBKDF2).
+const ACCES = 'maroc-acces';
+async function dechiffrer(D, mdp) {
+  const raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), sub = crypto.subtle;
+  const k = await sub.importKey('raw', new TextEncoder().encode(mdp), 'PBKDF2', false, ['deriveBits']);
+  const b = new Uint8Array(await sub.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:raw(D.s), iterations:D.n}, k, 512));
+  const iv = raw(D.i), c = raw(D.c), tout = new Uint8Array(iv.length + c.length);
+  tout.set(iv); tout.set(c, iv.length);
+  const m = await sub.importKey('raw', b.slice(32), {name:'HMAC', hash:'SHA-256'}, false, ['verify']);
+  if (!await sub.verify('HMAC', m, raw(D.m), tout)) return null;
+  const a = await sub.importKey('raw', b.slice(0,32), 'AES-CBC', false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await sub.decrypt({name:'AES-CBC', iv}, a, c)));
+}
+async function deverrouiller(texte) {
+  const mdp = texte.toLowerCase().replace(/[^a-z0-9]/g, ''), p = verrou;
+  let o = null;
+  try { o = await dechiffrer(p.chiffre, mdp); } catch {}
+  if (!o) { const e = feuille.querySelector('[role=alert]'); if (e) e.textContent = 'Mot de passe incorrect. Vérifie chaque lettre.'; return; }
+  try { localStorage.setItem(ACCES, mdp); } catch {}
+  document.activeElement?.blur(); feuille.close(); recevoir({...o, version:p.version}); dessiner();
 }
 async function etatHorsLigne() {
   const pret = 'caches' in window && (await caches.keys()).some(k => k.startsWith('maroc-')) && navigator.serviceWorker?.controller;

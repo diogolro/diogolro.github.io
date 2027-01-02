@@ -9,6 +9,7 @@ const VILLES = {
   agafay:      ['Désert d’Agafay',  '#77573A', 31.45, -8.20,  4, 18],
   atlas:       ['Haut Atlas',       '#46603A', 31.14, -7.92, -1, 10],
   essaouira:   ['Essaouira',        '#1D5A96', 31.51, -9.77, 11, 18],
+  imsouane:    ['Imsouane',         '#0E6C7A', 30.84, -9.82, 11, 19],
   ouarzazate:  ['Ouarzazate',       '#8B4826', 30.92, -6.90,  2, 17],
   dades:       ['Dadès et Todgha',  '#93402F', 31.37, -5.99,  0, 14],
   merzouga:    ['Merzouga',         '#A2510F', 31.10, -4.01,  2, 17],
@@ -23,6 +24,7 @@ const VILLES = {
 // identifiant, ville, nom, durée, pourquoi et conseil, nom arabe, recherche Google Maps
 const IDEES = [
   ['mk1','marrakech','Place Jemaa el-Fna','1 h 30','À voir à la tombée du jour, depuis une terrasse. Charmeurs de serpents et singes : une photo se paie, même prise de loin.','ساحة جامع الفنا','Jemaa el-Fna, Marrakech'],
+  ['mk11','marrakech','Médina de Marrakech','3 h','Perds-toi dans les ruelles autour de Jemaa el-Fna. Garde la Koutoubia comme repère.','المدينة القديمة مراكش','Médina, Marrakech'],
   ['mk2','marrakech','Médersa Ben Youssef','1 h','Ancienne école coranique, la plus belle cour de la ville. Viens à l’ouverture.','مدرسة ابن يوسف','Médersa Ben Youssef, Marrakech'],
   ['mk3','marrakech','Palais de la Bahia','1 h','Plafonds peints et patios. Les groupes arrivent en milieu de matinée.','قصر الباهية','Palais Bahia, Marrakech'],
   ['mk4','marrakech','Palais El Badi','1 h','Ruines immenses, cigognes sur les murs, vue sur la médina.','قصر البديع','Palais El Badi, Marrakech'],
@@ -41,6 +43,11 @@ const IDEES = [
   ['es3','essaouira','Médina d’Essaouira','2 h','Plus calme que Marrakech. Ateliers de marqueterie en thuya.','المدينة القديمة الصويرة','Médina d’Essaouira'],
   ['es4','essaouira','Plage et balade vers Diabat','2 h','À pied, à cheval ou à dromadaire. Coupe-vent obligatoire.','شاطئ الصويرة','Plage d’Essaouira'],
   ['es5','essaouira','Sidi Kaouki','Demi-journée','Grande plage sauvage et surf, à environ 25 km.','سيدي كاوكي','Sidi Kaouki'],
+  ['im1','imsouane','Surf à la Baie','2 h','La vague longue et douce, idéale pour débuter. Mieux de marée basse à mi-marée, quand l’eau remonte. Combinaison utile.','شاطئ إمسوان','Magic Bay, Imsouane'],
+  ['im2','imsouane','Cathedral Point','1 h','Le spot des surfeurs confirmés, de l’autre côté du village. Très beau à regarder depuis les rochers.','إمسوان','Cathedral Point, Imsouane'],
+  ['im3','imsouane','Port de pêche et poisson grillé','1 h 30','Le retour des barques, puis un poisson grillé au port. Demande le prix avant la cuisson.','ميناء إمسوان','Port d’Imsouane'],
+  ['im4','imsouane','Coucher de soleil sur la Baie','1 h','Face à l’océan. Prends un pull, le vent se lève vite.','شاطئ إمسوان','Plage d’Imsouane'],
+  ['im5','imsouane','Soirée musique','Le soir','Le village est calme le soir : demande aux cafés et aux maisons de surf qui joue, ou faites votre musique sur la terrasse.','إمسوان','Imsouane'],
   ['oz1','ouarzazate','Col du Tizi n’Tichka','Sur la route','Route spectaculaire entre Marrakech et le sud. Peut fermer s’il neige : vérifie le matin même.','تيزي ن تيشكا','Tizi n’Tichka'],
   ['oz2','ouarzazate','Ksar d’Aït Ben Haddou','2 h','Village de terre classé à l’Unesco. Monte jusqu’au grenier pour la vue.','قصر آيت بن حدو','Aït Ben Haddou'],
   ['oz3','ouarzazate','Kasbah de Taourirt','1 h','Ancienne demeure du Glaoui, au centre de Ouarzazate. Vérifie qu’elle est ouverte.','قصبة تاوريرت','Kasbah Taourirt, Ouarzazate'],
@@ -102,6 +109,10 @@ const TRAMES = [
     ['tanger',     [[0,'>Départ de Tanger']]]
   ]}
 ];
+
+// Marées hautes et basses de référence, en heure marocaine (remplacées par la prévision quand il y a du réseau).
+// Calcul maison à partir des relevés Open-Meteo, à une demi-heure près environ.
+const MAREES = {'2027-01-12':['10 h','16 h 30'], '2027-01-13':['11 h','17 h'], '2027-01-14':['11 h 30','18 h'], '2027-01-15':['13 h','']};
 
 const ALERTES = {
   '2027-01-11': 'Jour férié (Manifeste de l’Indépendance). Banques et administrations fermées, souks ouverts en général.',
